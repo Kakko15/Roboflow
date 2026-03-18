@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google RPS Vision AI | Launch</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+    
+    <script>
+        const savedTheme = localStorage.getItem('rps_theme') || 'system';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+
+    <style>
+        @font-face { font-family: 'Google Sans'; font-weight: 400; src: url(https://fonts.gstatic.com/s/googlesans/v29/4UaGrENHsxJlGDuGo1OIlL3Owp4.woff2) format('woff2'); font-display: block; }
+        @font-face { font-family: 'Google Sans'; font-weight: 500; src: url(https://fonts.gstatic.com/s/googlesans/v29/4UabrENHsxJlGDuGo1OIlLU94YtzCw.woff2) format('woff2'); font-display: block; }
+
+        :root {
+            /* Light Theme */
+            --md-bg: #F8F9FA; --md-surface: #FFFFFF; --md-primary: #0B57D0; --md-on-primary: #FFFFFF;
+            --md-surface-variant: #E7EAEE; --md-on-surface: #1F1F1F; --md-on-surface-variant: #444746; --md-outline: #747775;
+            --google-gradient: linear-gradient(90deg, #4285F4 0%, #9B72CB 50%, #D96570 100%);
+            --glass-bg: rgba(255, 255, 255, 0.85); --glass-border: rgba(0, 0, 0, 0.08);
+            --ambient-1: rgba(66, 133, 244, 0.12); --ambient-2: rgba(155, 114, 203, 0.12);
+            --card-bg: #FFFFFF; --card-border: rgba(0, 0, 0, 0.08); --card-hover-bg: #F8F9FA; --card-hover-border: rgba(11, 87, 208, 0.3);
+            --card-shadow: 0 12px 24px rgba(0,0,0,0.04); --card-hover-shadow: 0 24px 40px rgba(0,0,0,0.12);
+            --divider-color: rgba(0, 0, 0, 0.15);
+            --modal-scrim: rgba(255, 255, 255, 0.6);
+        }
+
+        [data-theme="dark"] {
+            /* Dark Theme */
+            --md-bg: #000000; --md-surface: #131314; --md-primary: #A8C7FA; --md-on-primary: #062E6F;
+            --md-surface-variant: #282A2C; --md-on-surface: #E3E3E3; --md-on-surface-variant: #C4C7C5; --md-outline: #444746;
+            --glass-bg: rgba(0, 0, 0, 0.5); --glass-border: rgba(255, 255, 255, 0.05);
+            --ambient-1: rgba(66, 133, 244, 0.08); --ambient-2: rgba(155, 114, 203, 0.08);
+            --card-bg: rgba(255, 255, 255, 0.03); --card-border: rgba(255, 255, 255, 0.08); --card-hover-bg: rgba(255, 255, 255, 0.05); --card-hover-border: rgba(168, 199, 250, 0.3);
+            --card-shadow: none; --card-hover-shadow: 0 24px 40px rgba(0,0,0,0.5);
+            --divider-color: rgba(255, 255, 255, 0.15);
+            --modal-scrim: rgba(0, 0, 0, 0.7);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            [data-theme="system"] {
+                --md-bg: #000000; --md-surface: #131314; --md-primary: #A8C7FA; --md-on-primary: #062E6F; --md-surface-variant: #282A2C; --md-on-surface: #E3E3E3; --md-on-surface-variant: #C4C7C5; --md-outline: #444746; --glass-bg: rgba(0, 0, 0, 0.5); --glass-border: rgba(255, 255, 255, 0.05); --ambient-1: rgba(66, 133, 244, 0.08); --ambient-2: rgba(155, 114, 203, 0.08); --card-bg: rgba(255, 255, 255, 0.03); --card-border: rgba(255, 255, 255, 0.08); --card-hover-bg: rgba(255, 255, 255, 0.05); --card-hover-border: rgba(168, 199, 250, 0.3); --card-shadow: none; --card-hover-shadow: 0 24px 40px rgba(0,0,0,0.5); --divider-color: rgba(255, 255, 255, 0.15); --modal-scrim: rgba(0, 0, 0, 0.7);
+            }
+        }
+
+        * { box-sizing: border-box; font-family: 'Google Sans', 'Roboto', sans-serif; -webkit-font-smoothing: antialiased; margin: 0; padding: 0; }
+        body { background-color: var(--md-bg); color: var(--md-on-surface); overflow-x: hidden; transition: background-color 0.5s ease, color 0.5s ease; min-height: 100vh; display: flex; flex-direction: column; }
+        
+        /* Interactive Canvas Background */
+        #particleCanvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -2; pointer-events: none; }
+        .ambient-bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; background-image: radial-gradient(circle at 15% 30%, var(--ambient-1), transparent 30%), radial-gradient(circle at 85% 70%, var(--ambient-2), transparent 30%); transition: background-image 0.5s ease; }
+
+        nav { position: fixed; top: 0; width: 100%; padding: 20px 48px; display: flex; justify-content: space-between; align-items: center; z-index: 100; background: var(--glass-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--glass-border); animation: fadeDown 1s cubic-bezier(0.2, 0, 0, 1) forwards; transition: background 0.5s ease, border-color 0.5s ease; }
+        .logo { font-size: 1.25rem; font-weight: 500; display: flex; align-items: center; gap: 10px; color: var(--md-on-surface); text-decoration: none; letter-spacing: -0.5px; }
+        .version-badge { font-size: 0.75rem; background: rgba(168, 199, 250, 0.1); color: var(--md-primary); padding: 4px 10px; border-radius: 6px; margin-left: 8px; font-weight: 500; letter-spacing: 0.5px; border: 1px solid rgba(168, 199, 250, 0.2); }
+
+        .nav-links { display: flex; align-items: center; gap: 24px; }
+        .nav-divider { width: 1px; height: 24px; background-color: var(--divider-color); transition: background-color 0.5s ease; }
+        .class-label { color: var(--md-on-surface); font-size: 0.95rem; font-weight: 500; transition: color 0.5s ease; }
+
+        /* Material Dropdown UI */
+        .theme-dropdown-container { position: relative; }
+        .theme-toggle { background: transparent; border: none; color: var(--md-on-surface-variant); width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color 0.3s, color 0.3s; }
+        .theme-toggle:hover { background-color: var(--md-surface-variant); color: var(--md-on-surface); }
+        
+        .theme-menu { position: absolute; top: 56px; right: 0; background: var(--md-surface); border: 1px solid var(--card-border); border-radius: 12px; box-shadow: var(--card-hover-shadow); width: 180px; overflow: hidden; display: flex; flex-direction: column; padding: 8px 0; opacity: 0; transform: translateY(-10px); pointer-events: none; transition: opacity 0.2s cubic-bezier(0.2, 0, 0, 1), transform 0.2s cubic-bezier(0.2, 0, 0, 1); z-index: 1000; }
+        .theme-menu.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+        .theme-menu-item { display: flex; align-items: center; gap: 12px; padding: 12px 20px; color: var(--md-on-surface); font-size: 0.95rem; font-weight: 500; cursor: pointer; transition: background 0.2s ease; }
+        .theme-menu-item:hover { background: var(--md-surface-variant); }
+        .theme-menu-item .check-icon { margin-left: auto; font-size: 20px; color: var(--md-primary); opacity: 0; transition: opacity 0.2s; }
+        .theme-menu-item.active .check-icon { opacity: 1; }
+
+        /* Hero & Content */
+        .hero-section { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 20px; padding-top: 80px; }
+        .badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(168, 199, 250, 0.1); color: var(--md-primary); padding: 8px 16px; border-radius: 100px; font-size: 0.9rem; font-weight: 500; margin-bottom: 24px; border: 1px solid rgba(168, 199, 250, 0.2); animation: fadeUp 1s cubic-bezier(0.2, 0, 0, 1) forwards; opacity: 0; }
+        h1 { font-size: 5rem; line-height: 1.1; font-weight: 500; letter-spacing: -2px; margin-bottom: 24px; background: var(--google-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: fadeUp 1.2s cubic-bezier(0.2, 0, 0, 1) forwards; animation-delay: 0.1s; opacity: 0; }
+        p.subtitle { font-size: 1.25rem; color: var(--md-on-surface-variant); line-height: 1.6; margin-bottom: 48px; max-width: 600px; animation: fadeUp 1.4s cubic-bezier(0.2, 0, 0, 1) forwards; animation-delay: 0.2s; opacity: 0; transition: color 0.5s ease; }
+        .cta-btn { background-color: var(--md-primary); color: var(--md-on-primary); text-decoration: none; display: inline-flex; align-items: center; gap: 12px; padding: 16px 40px; border-radius: 100px; font-size: 1.1rem; font-weight: 500; border: none; cursor: pointer; transition: all 0.3s cubic-bezier(0.2, 0, 0, 1); animation: fadeUp 1.6s cubic-bezier(0.2, 0, 0, 1) forwards; animation-delay: 0.3s; opacity: 0; position: relative; overflow: hidden; }
+        .cta-btn:hover { transform: scale(1.03) translateY(-2px); box-shadow: 0 12px 24px rgba(11, 87, 208, 0.25); filter: brightness(1.1); }
+
+        .content-section { padding: 120px 20px; max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
+        .section-tag { font-size: 1rem; color: var(--md-primary); font-weight: 500; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px; }
+        .section-title { font-size: 3rem; font-weight: 500; color: var(--md-on-surface); margin-bottom: 64px; text-align: center; letter-spacing: -1px; transition: color 0.5s ease; }
+        .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px; width: 100%; }
+        .feature-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 32px; padding: 48px 32px; box-shadow: var(--card-shadow); transition: all 0.4s cubic-bezier(0.2, 0, 0, 1); position: relative; overflow: hidden; }
+        .feature-card:hover { background: var(--card-hover-bg); border-color: var(--card-hover-border); transform: translateY(-8px); box-shadow: var(--card-hover-shadow); }
+        .icon-box { width: 64px; height: 64px; background: rgba(168, 199, 250, 0.1); border-radius: 20px; display: flex; align-items: center; justify-content: center; margin-bottom: 24px; color: var(--md-primary); }
+        .feature-card h3 { font-size: 1.5rem; font-weight: 500; margin-bottom: 16px; color: var(--md-on-surface); transition: color 0.5s ease; }
+        .feature-card p { font-size: 1.05rem; color: var(--md-on-surface-variant); line-height: 1.6; transition: color 0.5s ease; }
+        .bottom-hero { text-align: center; padding: 160px 20px; background: linear-gradient(0deg, rgba(66, 133, 244, 0.05) 0%, transparent 100%); border-top: 1px solid var(--card-border); margin-top: 60px; transition: border-color 0.5s ease; }
+
+        /* Premium Glass Footer */
+        .site-footer {
+            width: 100%;
+            border-top: 1px solid var(--glass-border);
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 24px 48px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.5s ease, border-color 0.5s ease;
+            margin-top: auto;
+            z-index: 10;
+        }
+
+        .footer-logo { display: flex; align-items: center; gap: 8px; color: var(--md-on-surface-variant); font-size: 1rem; font-weight: 500; transition: color 0.5s ease; }
+        .footer-links { display: flex; gap: 24px; }
+        .footer-link { background: none; border: none; color: var(--md-on-surface-variant); font-size: 0.95rem; font-weight: 500; cursor: pointer; transition: color 0.3s; }
+        .footer-link:hover { color: var(--md-primary); }
+
+        /* Material 3 Modal UI */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: var(--modal-scrim); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+            display: flex; align-items: center; justify-content: center; z-index: 2000;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s ease, background 0.5s ease;
+        }
+        
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        
+        .modal-card {
+            background: var(--md-surface); border: 1px solid var(--card-border); border-radius: 28px;
+            padding: 40px; width: 90%; max-width: 500px; box-shadow: 0 24px 40px rgba(0,0,0,0.4);
+            transform: translateY(30px) scale(0.95); transition: all 0.3s cubic-bezier(0.2, 0, 0, 1), background 0.5s ease;
+        }
+        
+        .modal-overlay.active .modal-card { transform: translateY(0) scale(1); }
+        .modal-title { font-size: 1.8rem; color: var(--md-on-surface); margin-bottom: 16px; font-weight: 500; }
+        .modal-body { font-size: 1.05rem; color: var(--md-on-surface-variant); line-height: 1.6; margin-bottom: 32px; text-align: justify; }
+
+        .reveal { opacity: 0; transform: translateY(60px); transition: all 1s cubic-bezier(0.2, 0, 0, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        .delay-1 { transition-delay: 0.1s; } .delay-2 { transition-delay: 0.2s; } .delay-3 { transition-delay: 0.3s; }
+        
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes rippleAnim { to { width: 300px; height: 300px; opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <canvas id="particleCanvas"></canvas>
+    <div class="ambient-bg"></div>
+
+    <nav>
+        <div class="logo">
+            <span class="material-symbols-rounded" style="color: #4285F4; font-size: 28px;">neurology</span>
+            RPS Vision Project
+            <span class="version-badge">v1.0.4 Beta</span>
+        </div>
+        
+        <div class="nav-links">
+            <div class="theme-dropdown-container">
+                <button class="theme-toggle" id="themeToggleBtn" onclick="toggleDropdown()">
+                    <span class="material-symbols-rounded" id="themeIcon">brightness_auto</span>
+                </button>
+                
+                <div class="theme-menu" id="themeMenu">
+                    <div class="theme-menu-item" id="btn-system" onclick="setTheme('system')">
+                        <span class="material-symbols-rounded" style="font-size: 20px;">brightness_auto</span> System
+                        <span class="material-symbols-rounded check-icon">check</span>
+                    </div>
+                    <div class="theme-menu-item" id="btn-light" onclick="setTheme('light')">
+                        <span class="material-symbols-rounded" style="font-size: 20px;">light_mode</span> Light
+                        <span class="material-symbols-rounded check-icon">check</span>
+                    </div>
+                    <div class="theme-menu-item" id="btn-dark" onclick="setTheme('dark')">
+                        <span class="material-symbols-rounded" style="font-size: 20px;">dark_mode</span> Dark
+                        <span class="material-symbols-rounded check-icon">check</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-divider"></div>
+            <div class="class-label">Machine Problem 5</div>
+        </div>
+    </nav>
+
+    <div class="hero-section">
+        <div class="badge">
+            <span class="material-symbols-rounded" style="font-size: 16px;">verified</span>
+            YOLO Architecture Evaluated at 95.1% mAP
+        </div>
+        <h1>Real-Time<br>Gesture Intelligence.</h1>
+        <p class="subtitle">Experience an advanced hardware-accelerated optical pipeline capable of classifying Rock, Paper, Scissors gestures in milliseconds.</p>
+        <a href="/app" class="cta-btn">Initialize Neural Workspace <span class="material-symbols-rounded">arrow_forward</span></a>
+    </div>
+
+    <div class="content-section">
+        <div class="section-tag reveal">System Architecture</div>
+        <h2 class="section-title reveal delay-1">Engineered for absolute precision.</h2>
+        <div class="feature-grid">
+            <div class="feature-card reveal delay-1">
+                <div class="icon-box"><span class="material-symbols-rounded" style="font-size: 32px;">bolt</span></div>
+                <h3>Sub-millisecond Latency</h3>
+                <p>Powered by the YOLOv8 Nano architecture, the model processes entire visual frames in a single forward pass, ensuring zero-lag inference on edge devices.</p>
+            </div>
+            <div class="feature-card reveal delay-2">
+                <div class="icon-box"><span class="material-symbols-rounded" style="font-size: 32px;">data_usage</span></div>
+                <h3>Extensive Training Data</h3>
+                <p>Trained on a robust dataset of 3,129 manually annotated images sourced from Roboflow Universe, heavily exceeding the 500-image project requirement.</p>
+            </div>
+            <div class="feature-card reveal delay-3">
+                <div class="icon-box"><span class="material-symbols-rounded" style="font-size: 32px;">rule</span></div>
+                <h3>Threshold Exceeded</h3>
+                <p>Rigorous hyperparameter tuning in Google Colab yielded a 95.1% Mean Average Precision, flawlessly bypassing the 90% academic threshold.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-hero reveal">
+        <h2 style="font-size: 3.5rem; font-weight: 500; margin-bottom: 24px; color: var(--md-on-surface); letter-spacing: -1px; transition: color 0.5s ease;">Ready to deploy?</h2>
+        <p style="color: var(--md-on-surface-variant); font-size: 1.2rem; margin-bottom: 40px; transition: color 0.5s ease;">Launch the live optical sensor or batch process static payloads.</p>
+        <a href="/app" class="cta-btn">Enter Workspace</a>
+    </div>
+
+    <footer class="site-footer reveal delay-2">
+        <div class="footer-logo">
+            <span class="material-symbols-rounded" style="font-size: 20px;">neurology</span>
+            RPS Vision Project
+        </div>
+        <div class="footer-links">
+            <button class="footer-link" onclick="openModal('privacy')">Privacy</button>
+            <button class="footer-link" onclick="openModal('terms')">Terms</button>
+            <button class="footer-link" onclick="openModal('about')">About MP5</button>
+        </div>
+    </footer>
+
+    <div class="modal-overlay" id="infoModal" onclick="closeModalOnOutsideClick(event)">
+        <div class="modal-card">
+            <h2 class="modal-title" id="modalTitle">Title</h2>
+            <div class="modal-body" id="modalContent">Content goes here.</div>
+            <div style="text-align: right;">
+                <button class="cta-btn" style="padding: 12px 32px; font-size: 1rem;" onclick="closeModal()">Got it</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- MODAL LOGIC ENGINE ---
+        const modalContentDatabase = {
+            'privacy': { 
+                title: 'Privacy Architecture', 
+                content: 'In strict compliance with modern AI standards, no visual payloads are permanently stored on the server. All optical processing occurs dynamically within local memory, and temporary frame buffers are immediately purged after inference.' 
+            },
+            'terms': { 
+                title: 'Operational Terms', 
+                content: 'This application is provided exclusively as a demonstration for Machine Problem 5. It is engineered for educational evaluation. Do not deploy this model for mission-critical gesture recognition or commercial applications.' 
+            },
+            'about': { 
+                title: 'About Machine Problem 5', 
+                content: 'Machine Problem 5 is an advanced computer vision assignment utilizing the YOLO deep learning architecture. It demonstrates proficiency in dataset pipeline engineering, hyperparameter tuning, and full-stack AI model deployment.' 
+            }
+        };
+
+        function openModal(type) {
+            document.getElementById('modalTitle').innerText = modalContentDatabase[type].title;
+            document.getElementById('modalContent').innerText = modalContentDatabase[type].content;
+            document.getElementById('infoModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('infoModal').classList.remove('active');
+        }
+
+        function closeModalOnOutsideClick(event) {
+            // Closes the modal if the user clicks the dark background outside the card
+            if (event.target.id === 'infoModal') {
+                closeModal();
+            }
+        }
+
+        // --- GOOGLE ANTIGRAVITY PARTICLE SYSTEM ---
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particlesArray = [];
+        const colors = ['#4285F4', '#9B72CB', '#D96570'];
+
+        let mouse = { x: null, y: null, radius: 120 }
+        window.addEventListener('mousemove', function(event) { mouse.x = event.x; mouse.y = event.y; });
+        window.addEventListener('mouseout', function() { mouse.x = undefined; mouse.y = undefined; });
+
+        class Particle {
+            constructor(x, y) {
+                this.x = x; this.y = y;
+                this.baseX = this.x; this.baseY = this.y;
+                this.size = (Math.random() * 2) + 1;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.density = (Math.random() * 30) + 1;
+                this.angle = Math.random() * 360;
+                this.driftSpeed = (Math.random() * 0.5) + 0.1;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            update() {
+                this.angle += this.driftSpeed * 0.02;
+                this.baseX += Math.cos(this.angle) * 0.2;
+                this.baseY += Math.sin(this.angle) * 0.2;
+
+                let dx = mouse.x - this.x;
+                let dy = mouse.y - this.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+                
+                let forceDirectionX = dx / distance;
+                let forceDirectionY = dy / distance;
+                let force = (mouse.radius - distance) / mouse.radius;
+                
+                let directionX = forceDirectionX * force * this.density;
+                let directionY = forceDirectionY * force * this.density;
+
+                if (distance < mouse.radius) {
+                    this.x -= directionX;
+                    this.y -= directionY;
+                } else {
+                    if (this.x !== this.baseX) { this.x -= (this.x - this.baseX) / 20; }
+                    if (this.y !== this.baseY) { this.y -= (this.y - this.baseY) / 20; }
+                }
+
+                ctx.globalAlpha = document.documentElement.getAttribute('data-theme') === 'dark' || (document.documentElement.getAttribute('data-theme') === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 0.8 : 0.4;
+                ctx.fillStyle = this.color;
+                this.draw();
+            }
+        }
+
+        function initParticles() {
+            particlesArray = [];
+            let numberOfParticles = (canvas.width * canvas.height) / 7000;
+            for (let i = 0; i < numberOfParticles; i++) {
+                particlesArray.push(new Particle(Math.random() * canvas.width, Math.random() * canvas.height));
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) { particlesArray[i].update(); }
+            requestAnimationFrame(animateParticles);
+        }
+
+        initParticles();
+        animateParticles();
+
+        window.addEventListener('resize', function() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initParticles();
+        });
+
+
+        // --- DROPDOWN & THEME LOGIC ---
+        const icons = { 'system': 'brightness_auto', 'light': 'light_mode', 'dark': 'dark_mode' };
+
+        function toggleDropdown() { document.getElementById('themeMenu').classList.toggle('show'); }
+
+        function setTheme(themeName) {
+            localStorage.setItem('rps_theme', themeName);
+            document.documentElement.setAttribute('data-theme', themeName);
+            document.getElementById('themeIcon').innerText = icons[themeName];
+            
+            document.querySelectorAll('.theme-menu-item').forEach(item => item.classList.remove('active'));
+            document.getElementById(`btn-${themeName}`).classList.add('active');
+            
+            document.getElementById('themeMenu').classList.remove('show');
+        }
+
+        document.addEventListener('click', function(event) {
+            const container = document.querySelector('.theme-dropdown-container');
+            if (!container.contains(event.target)) { document.getElementById('themeMenu').classList.remove('show'); }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const currentTheme = localStorage.getItem('rps_theme') || 'system';
+            setTheme(currentTheme);
+        });
+
+        // --- SCROLL ANIMATION LOGIC ---
+        const observerOptions = { root: null, rootMargin: '0px', threshold: 0.15 };
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+        document.querySelectorAll('.reveal').forEach((element) => { observer.observe(element); });
+
+        // --- MATERIAL RIPPLE EFFECT ---
+        document.querySelectorAll('.cta-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                let x = e.clientX - e.target.getBoundingClientRect().left;
+                let y = e.clientY - e.target.getBoundingClientRect().top;
+                let ripple = document.createElement('span');
+                ripple.style.cssText = `position: absolute; background: rgba(255,255,255,0.4); border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; width: 0; height: 0; left: ${x}px; top: ${y}px; animation: rippleAnim 0.6s linear;`;
+                this.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 600);
+            });
+        });
+    </script>
+</body>
+</html>
